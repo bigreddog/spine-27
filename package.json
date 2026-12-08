@@ -1,0 +1,28 @@
+{
+  "name": "spine-2027-companion",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/prepare.mjs && node scripts/build-data.mjs",
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "playwright test",
+    "lint": "eslint .",
+    "check": "npm run lint && npm test && npm run test:browser"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4",
+    "leaflet.markercluster": "1.5.3",
+    "proj4": "^2.20.2",
+    "proj4leaflet": "1.0.2"
+  },
+  "devDependencies": {
+    "@xmldom/xmldom": "0.9.12",
+    "@axe-core/playwright": "^4.10.2",
+    "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.57.0",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0"
+  }
+}

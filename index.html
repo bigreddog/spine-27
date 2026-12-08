@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111a17">
+  <meta name="description" content="Your offline-first companion for the 2027 Winter Spine: route, checkpoints, elevation and race planning.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Spine / 27 — Race companion</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script src="vendor/markercluster/leaflet.markercluster.js" defer></script>
+  <script src="vendor/projection/proj4.js" defer></script>
+  <script src="vendor/projection/proj4leaflet.js" defer></script>
+  <script src="js/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to race information</a>
+  <aside class="sidebar">
+    <a class="brand" href="#now" aria-label="Spine 27 home"><svg viewBox="0 0 42 46" aria-hidden="true"><path d="M3 39 15 13l6 12 7-20 11 34M9 39l7-14 6 14 6-20 7 20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>SPINE<span class="brand-year">/ 27</span><small>WINTER RACE COMPANION</small></span></a>
+    <div class="sidebar-caption">YOUR WAY NORTH</div>
+    <nav aria-label="Main navigation">
+      <a href="#now" data-view="now" aria-current="page"><span aria-hidden="true">◉</span> <span>Now</span></a>
+      <a href="#navigate" data-view="navigate"><span aria-hidden="true">⌖</span> <span>Navigate</span></a>
+      <a href="#checkpoints" data-view="checkpoints"><span aria-hidden="true">⚑</span> <span>Checkpoints</span></a>
+      <a href="#weather" data-view="weather"><span aria-hidden="true">☁</span> <span>Weather</span></a>
+      <a href="#more" data-view="more"><span aria-hidden="true">☷</span> <span>More</span></a>
+    </nav>
+    <div class="sidebar-bottom"><span class="tiny-label">THE PENNINE WAY</span><strong>Edale <span aria-hidden="true">↟</span> Kirk Yetholm</strong><p>One checkpoint at a time.</p><div class="contours" aria-hidden="true"></div><small>Personal companion · Not an official race app</small></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><span class="topbar-title">WINTER SPINE <span class="muted">2027</span></span><div class="status-pills"><span id="connection" class="pill">Checking connection</span><span id="mode-label" class="pill">REAL RACE</span><button id="theme-toggle" class="compact" aria-label="Switch to light theme">Light view</button></div></header>
+    <div id="simulation-banner" class="simulation-banner" hidden><strong>SIMULATION — NOT YOUR RACE</strong><span>Your real progress is untouched.</span><button id="exit-simulation">Exit simulation</button></div>
+    <div id="message" class="notice message" role="status" hidden></div>
+    <div id="critical" class="notice danger" role="alert" hidden></div>
+    <main id="main" tabindex="-1">
+      <noscript><div class="notice danger">JavaScript is required for race calculations and navigation. Your <a href="winterspine27_racepack_v44-pdf.pdf">race book</a> and <a href="t327542071_27winterfullspine.gpx">GPX</a> remain available.</div></noscript>
+      <section id="view-now" class="view" aria-labelledby="now-title">
+        <div class="page-heading"><div><p class="eyebrow">268 MILES. ONE EXTRAORDINARY JOURNEY.</p><h1 id="now-title">Keep moving north<span class="accent">.</span></h1><p id="race-clock" class="muted">Loading your race…</p></div><span class="edition">10—16 JAN<br><strong>20 / 27</strong></span></div>
+        <div id="data-warning" class="notice warning"><strong>GPX locations take precedence.</strong> CP1 and CP1.5 use the corrected GPX points; Byrness remains provisional. <a href="#more">Review source notes</a>.</div>
+        <div class="dashboard-grid">
+          <article class="next-card">
+            <div class="card-top"><span class="eyebrow">YOUR NEXT STOP</span><span id="next-kind" class="tag">CHECKPOINT 1</span></div>
+            <h2 id="next-name">Loading route</h2><p id="next-detail" class="muted">Reading the supplied GPX…</p>
+            <div class="distance-line"><span id="next-distance">—</span><span id="next-unit">km to go</span></div>
+            <div class="next-metrics"><div><span class="tiny-label">ASCENT LEFT</span><strong id="next-ascent">—</strong></div><div><span class="tiny-label">MOVING TIME</span><strong id="next-duration">—</strong></div><div><span class="tiny-label">EST. ARRIVAL</span><strong id="next-eta">—</strong></div></div>
+            <div id="next-cutoff" class="cutoff-line">Calculating cut-off…</div>
+            <a href="#navigate" class="button primary wide">Open navigation <span aria-hidden="true">→</span></a>
+            <p class="micro">No app check-ins needed. Guidance follows course progress; planned stops are estimates, not measured rests.</p>
+          </article>
+          <article class="journey-card"><div class="card-top"><h2 class="section-label">THE BIG PICTURE</h2><span id="progress-percent" class="tag">0%</span></div><div class="journey-art"><svg id="course-mini" viewBox="0 0 260 240" role="img" aria-label="Course overview from Edale to Kirk Yetholm"></svg></div><div class="journey-stats"><div><strong id="covered">—</strong><span class="tiny-label">COVERED</span></div><div><strong id="remaining">—</strong><span class="tiny-label">TO THE BORDER HOTEL</span></div></div><progress id="race-progress" max="100" value="0" aria-label="Race distance completed"></progress><p id="position-source" class="micro">Manual position · Edale start</p><button id="manual-open" class="secondary wide">Update my position</button></article>
+        </div>
+        <article class="panel profile-panel"><div class="section-heading"><div><p class="eyebrow">READ THE TERRAIN</p><h2>The next stretch</h2></div><select id="profile-range" aria-label="Elevation profile range"><option value="next">To next checkpoint</option><option value="full">Whole course</option><option value="20">Next 20 km</option></select></div><div id="elevation-profile"></div><div class="profile-legend"><span><i class="legend-swatch"></i> GPX elevation · 3 m ascent deadband</span><span id="profile-summary"></span></div></article>
+        <div class="quick-actions"><a class="action-card" href="#navigate"><span aria-hidden="true">⌖</span><div><strong>Find your way</strong><small>Map, route & current location</small></div><span aria-hidden="true">↗</span></a><a class="action-card" href="#weather"><span aria-hidden="true">☁</span><div><strong>Look ahead</strong><small>Weather where you’re heading</small></div><span aria-hidden="true">↗</span></a></div>
+      </section>
+      <section id="view-navigate" class="view" aria-labelledby="navigate-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">STAY ON YOUR LINE</p><h1 id="navigate-title">Navigate<span class="accent">.</span></h1><p class="muted">North-up (grid north on Leisure). Route remains available without tiles.</p></div></div>
+        <div class="map-toolbar"><button id="gps-toggle" class="primary" aria-pressed="false">Start GPS</button><button id="follow-toggle" aria-pressed="false">Follow off</button><button id="focus-position">My course position</button><button id="fit-route">Whole route</button><label class="inline-label">Map <select id="map-layer"><option value="none">Offline route only</option><option value="osm">OpenStreetMap · online</option><optgroup label="Ordnance Survey · your API key"><option value="os">OS Outdoor · paths & terrain</option><option value="os-leisure">OS Leisure · Explorer / Landranger</option><option value="os-light">OS Light · clean background</option><option value="os-road">OS Road · roads & towns</option></optgroup><option value="custom">Custom licensed tiles</option></select></label></div>
+        <p id="layer-description" class="micro layer-description"></p>
+        <p id="gps-status" class="notice" role="status">GPS off. Your position is not being tracked.</p>
+        <div class="map-shell">
+          <div id="map" role="region" aria-label="Interactive race route map"></div>
+          <section class="map-elevation" aria-labelledby="map-elevation-title">
+            <div class="map-elevation-heading"><h2 id="map-elevation-title">Visible route elevation</h2><span id="map-elevation-range" class="micro">Reading the map…</span></div>
+            <div id="map-elevation-chart" class="map-elevation-chart"></div>
+            <p id="map-elevation-summary" class="micro">Pan or zoom to inspect the visible course.</p>
+          </section>
+        </div>
+        <div class="map-footer"><span id="map-position">Position not acquired</span><span id="tile-status" role="status">Route only · no background map</span></div>
+        <p id="map-distance-status" class="micro map-distance-status">Distance markers follow the map zoom.</p>
+        <div class="map-legend"><span><i class="map-line"></i> GPX route</span><span><i class="map-line covered-line"></i> Covered</span><span><i class="map-point"></i> Aid / control / start / finish</span></div>
+        <p id="map-waypoint-status" class="notice"></p>
+        <p class="notice warning">Not turn-by-turn navigation. Follow the updated GPX line and official diversions. The ten-site list is retained: CP1 uses the GPX spur turnaround and CP1.5 uses the earlier GPX marked waypoint. Other race-book grid references have limited precision. Byrness remains amber/provisional because no grid is supplied in the PDF; confirm its hall location with race HQ.</p>
+        <article class="panel"><h2>Offline map coverage</h2><p id="cache-status">Visited tiles only. No area download or guarantee of coverage.</p><div class="button-row"><button id="cache-inspect">Check saved tiles</button><button id="cache-clear">Clear saved tiles</button></div><p class="micro">OSM standard tiles are never added to our persistent tile cache. Custom/OS caching requires permission in settings. Browser storage can be evicted.</p></article>
+      </section>
+      <section id="view-checkpoints" class="view" aria-labelledby="checkpoints-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">BREAK IT INTO SMALLER THINGS</p><h1 id="checkpoints-title">Your waypoints<span class="accent">.</span></h1><p class="muted">Cut-offs use UK time. CP1 has separate arrival and departure limits.</p></div></div>
+        <div class="notice">Next checkpoint updates automatically once course progress is 250 m past a station. No app check-ins are needed; you must still register with race staff. Main checkpoints: maximum stay 6 hours; monitoring points: 30 minutes. Actual visits and stop durations are not tracked.</div>
+        <div id="checkpoint-list" class="checkpoint-list"></div>
+        <article class="panel"><h2>Your checkpoint routine</h2><p class="muted">Keep the small things simple. Reset this list at the next stop.</p><div id="routine" class="routine"></div><button id="routine-reset">Reset checklist</button></article>
+      </section>
+      <section id="view-weather" class="view" aria-labelledby="weather-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">PLAN FOR WHAT’S COMING</p><h1 id="weather-title">Further ahead<span class="accent">.</span></h1><p class="muted">Forecasts at your estimated course position in 12, 24 and 36 hours.</p></div></div>
+        <article class="panel"><div class="weather-controls"><label class="check-label"><input id="weather-preview" type="checkbox"> Live preview from today (not race-date weather)</label><button id="weather-refresh" class="primary">Refresh forecasts</button></div><p class="micro">Refresh sends three predicted course coordinates to Open-Meteo. No name or API keys are sent. Forecasts are saved on this device.</p><p id="weather-status" class="notice" role="status">No forecast downloaded. Forecasts for January become available only within the provider’s forecast horizon.</p></article>
+        <div id="weather-cards" class="weather-grid"></div>
+        <div class="notice warning"><strong>Valleys aren’t summits.</strong> Model forecasts are not mountain observations. Exposure, wind chill, ice, snow and visibility may be worse on high ground. Use official mountain forecasts and race HQ guidance.</div>
+        <p class="micro">Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · CC BY 4.0. All displayed times are Europe/London.</p>
+      </section>
+      <section id="view-more" class="view" aria-labelledby="more-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">MAKE IT YOUR RACE</p><h1 id="more-title">Prepare & adjust<span class="accent">.</span></h1><p class="muted">Everything stays on this device. Export a backup before race day.</p></div></div>
+        <article class="panel"><h2>Race plan</h2><form id="plan-form" class="form-grid">
+          <label>Flat-ground speed (km/h)<input name="speed" type="number" min="0.5" max="12" step="0.1" required></label>
+          <label>Ascent rate (m/hour)<input name="climbRate" type="number" min="100" max="2000" step="10" required></label>
+          <label>Terrain / fatigue multiplier<input name="fatigue" type="number" min="1" max="3" step="0.05" required></label>
+          <label>Planned main CP stop (minutes)<input name="rest" type="number" min="0" max="360" step="5" required></label>
+          <label>Planned monitoring stop (minutes)<input name="monitorRest" type="number" min="0" max="30" step="5" required></label>
+          <label>Distance units<select name="units"><option value="km">Kilometres</option><option value="mi">Miles</option></select></label>
+          <label>Race start (UK time, January)<input name="start" type="datetime-local" required></label>
+          <div class="form-actions"><button class="primary" type="submit">Save race plan</button></div>
+        </form><p class="micro">Moving hours = distance ÷ flat speed + ascent ÷ ascent rate + descent ÷ 6,000; all multiplied by your fatigue factor. Add remaining planned rests before the destination. Ranges are −15% / +30% of moving time, not statistical confidence intervals. These are planning assumptions, not a validated performance model.</p></article>
+        <article class="panel"><h2>Map settings</h2><form id="map-form" class="form-grid">
+          <label class="span-all">OS Data Hub browser API key<input name="osKey" type="password" autocomplete="off" spellcheck="false" placeholder="Optional · stored on this device"></label>
+          <p class="micro span-all">Outdoor, Light and Road use Web Mercator. Leisure uses British National Grid for OS Explorer/Landranger cartography; detailed tiles need Premium access. Use a domain-restricted browser key, never a secret server key. A static website cannot hide it. An OS Maps app subscription is not an API licence.</p>
+          <label class="span-all">Custom EPSG:3857 XYZ tile URL<input name="tileUrl" type="url" placeholder="https://your-provider.example/{z}/{x}/{y}.png" spellcheck="false"></label>
+          <label class="span-all">Custom provider attribution (plain text)<input name="attribution" maxlength="250" placeholder="Required for custom tiles"></label>
+          <label class="check-label span-all"><input name="cacheAllowed" type="checkbox"> My provider explicitly permits persistent client-side caching of these OS/custom tiles.</label>
+          <p class="micro span-all">Off by default. Only visited, readable image tiles are saved (up to 400, seven-day expiry); never bulk-downloads. CORS and provider Cache-Control must allow caching. Disabling this clears saved tiles. Clearing tiles does not erase your race progress.</p>
+          <div class="form-actions"><button type="submit" class="primary">Save map settings</button></div>
+        </form><div class="os-access-check"><button id="os-check-access" type="button">Check OS key & Leisure access</button><p id="os-access-status" class="micro" role="status">Checks two representative tiles only. Uses the key above without saving it.</p></div><p class="micro">Outdooractive: its official integration requires a separate <a href="https://developers.outdooractive.com/Overview/Guidelines.html" target="_blank" rel="noopener noreferrer">API licence and configuration</a>. A GPX download or OS API key does not grant access. Use Custom licensed tiles only if your Outdooractive agreement supplies an authorised Leaflet-compatible XYZ endpoint; no undocumented endpoint or tracking script is loaded.</p></article>
+        <article class="panel simulation-panel"><div class="section-heading"><div><p class="eyebrow">REHEARSE THE HARD BITS</p><h2>Race simulator</h2></div><button id="simulation-toggle">Enter simulation</button></div><p class="muted">Separate, disposable progress. No GPS or check-ins. Practice late approaches, planned rests and the final climb.</p><fieldset id="simulation-controls" disabled><label>Course progress <output id="sim-distance"></output><input id="sim-progress" type="range" min="0" max="100" step="0.1" value="0"></label><label>Hours since race start<input id="sim-hours" type="number" min="0" max="240" step="0.5" value="0"></label><div class="button-row"><button type="button" data-scenario="night">Night approach · CP1</button><button type="button" data-scenario="late">Late at Bellingham</button><button type="button" data-scenario="finish">Final kilometres</button><button type="button" id="sim-advance">Advance 1 hour</button></div></fieldset></article>
+        <article class="panel"><h2>Offline & backups</h2><p id="offline-status" role="status">Checking offline readiness…</p><div class="button-row"><button id="install" hidden>Install app</button><button id="persist">Request durable storage</button><button id="export">Export real race backup</button><label class="file-button">Restore backup<input id="import" type="file" accept="application/json,.json"></label></div><p class="micro">Install from your browser menu / iPhone Share → Add to Home Screen. Serve over HTTPS (localhost works for testing). Open once online and wait for “Offline core ready”, then test in aeroplane mode. Saving to the home screen does not guarantee storage retention.</p></article>
+        <article class="panel source-notes">
+          <h2>Race sources & important uncertainties</h2><p id="source-description"></p>
+          <ul>
+            <li><strong>CP1 from the GPX:</strong> track point 845 (53.743419, -2.009339) is the identified out-and-back turnaround, at 71.45 km. It replaces the older SD 979 291 book position. The race-book checkpoint name and 20/22-hour limits are retained.</li>
+            <li><strong>CP1.5 from the GPX:</strong> track point 1549 (54.088058, -2.163723) is the first point in its marked waypoint pair, at 132.20 km, about 2.02 km before the old book-grid projection. Marker coordinates, planning distances and ETAs use this GPX point.</li>
+            <li><strong>Distance:</strong> 4,627 GPX points give about 420.2 km / 261.1 miles horizontally, not the advertised 268 miles. All distances and profiles follow the GPX, without scaling or invented extra distance.</li>
+            <li><strong>Byrness:</strong> the book gives no grid reference. Its map marker is an approximate village-area position, not a verified hall entrance; confirm it with race HQ.</li>
+            <li><strong>Cut-offs:</strong> CP1 explicitly says arrive by 20 h / leave by 22 h. Other entries say only “cut-off”; their arrival/departure meaning must be confirmed. This app compares estimated arrival with the published deadline; it does not record actual visits or stop durations.</li>
+            <li><strong>Booklet date inconsistency:</strong> it says Sunday 10 January start and Saturday 16 January finish, consistent with 2027, but registration text says 2026. Start defaults to 10 January 2027, 08:00 UK time.</li>
+            <li>Ascent is calculated with a 3 m elevation deadband. GPX elevations, interpolation, grid references and nearest-route distances all have uncertainty. Race HQ updates supersede these files.</li>
+          </ul>
+          <div class="button-row"><a class="button" href="winterspine27_racepack_v44-pdf.pdf">Open supplied race book</a><a class="button" href="t327542071_27winterfullspine.gpx" download>Original GPX</a></div>
+          <details><summary>Correct a confirmed checkpoint position</summary><p class="micro">Only after checking an official update. Sets a course-distance override, not a new mapped building location. Blank restores the source course position. Overrides are saved with the race plan.</p><form id="correction-form" class="form-grid"><label>Checkpoint<select name="checkpoint" id="correction-cp"></select></label><label>Confirmed cumulative route km<input name="km" type="number" min="0" step="0.01" placeholder="Blank restores original"></label><label class="span-all">Source / reason<input name="reason" maxlength="200" placeholder="Official update date or reference"></label><button class="primary" type="submit">Save position correction</button></form></details>
+        </article>
+        <article class="panel"><h2>If things go wrong</h2><p>This is not a safety tracker and does not contact race HQ. Use your issued tracker SOS and the event’s official emergency procedure. In an immediate emergency call <a href="tel:999">999</a> or <a href="tel:112">112</a>; ask for Police, then Mountain Rescue where appropriate. Carry independent navigation, power and the compulsory kit.</p></article>
+      </section>
+    </main>
+    <footer class="footer"><span>SPINE / 27</span><span>Self-reliance. Small steps. North.</span><span id="footer-time">UK time</span></footer>
+  </div>
+  <dialog id="manual-dialog"><form id="manual-form"><div class="section-heading"><h2>Update your position</h2><button type="button" data-close="manual-dialog" aria-label="Close position editor">×</button></div><p>Use your confirmed cumulative course distance. Checkpoint guidance updates automatically. Manual updates stop GPS to avoid overwriting your choice.</p><label>Distance along route (km)<input id="manual-km" name="km" type="number" min="0" step="0.01" required></label><button type="submit" class="primary wide">Confirm position</button></form></dialog>
+</body>
+</html>
