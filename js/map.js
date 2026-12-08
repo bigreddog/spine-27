@@ -6,9 +6,10 @@ import { MapPanelControls } from './map-controls.js';
 export { tileConfiguration } from './map-layers.js';
 
 export class RaceMap {
-  constructor(route, waypoints, report) {
+  constructor(route, waypoints, foodStops, report) {
     this.route = route;
     this.waypoints = waypoints;
+    this.foodStops = foodStops;
     this.report = report;
     this.map = null;
     this.follow = false;
@@ -44,7 +45,7 @@ export class RaceMap {
       spiderfyDistanceMultiplier: 1.8, spiderLegPolylineOptions: { color: '#789544', weight: 1.5 },
       iconCreateFunction: cluster => {
         const count = cluster.getChildCount();
-        return L.divIcon({ className: 'gpx-cluster', html: `<span class="gpx-cluster-label">${count} race locations; zoom or expand</span><span class="gpx-cluster-count" aria-hidden="true">${count}</span>`, iconSize: [48, 48] });
+        return L.divIcon({ className: 'gpx-cluster', html: `<span class="gpx-cluster-label">${count} locations; zoom or expand</span><span class="gpx-cluster-count" aria-hidden="true">${count}</span>`, iconSize: [48, 48] });
       },
     }).addTo(this.map);
     this.markers.on('animationend spiderfied unspiderfied', () => this.scheduleViewportUpdate());
@@ -80,7 +81,7 @@ export class RaceMap {
       const metresPerPixel = this.map.distance(this.map.containerPointToLatLng(centre), this.map.containerPointToLatLng(centre.add([1, 0])));
       const interval = distanceInterval(metresPerPixel, this.units);
       const mapBox = this.map.getContainer().getBoundingClientRect();
-      const exclusions = [...this.map.getContainer().querySelectorAll('.race-marker,.gpx-cluster,.leaflet-control')].map(icon => {
+      const exclusions = [...this.map.getContainer().querySelectorAll('.race-marker,.food-marker,.gpx-cluster,.leaflet-control')].map(icon => {
         const box = icon.getBoundingClientRect();
         return { left: box.left - mapBox.left, right: box.right - mapBox.left, top: box.top - mapBox.top, bottom: box.bottom - mapBox.top };
       });
@@ -123,7 +124,7 @@ export class RaceMap {
 
   renderVisibleProfile() {
     if (!this.visibleSections) return;
-    const stats = renderElevationChart(document.getElementById('map-elevation-chart'), this.visibleSections, this.km ?? 0, this.units, 160);
+    const stats = renderElevationChart(document.getElementById('map-elevation-chart'), this.visibleSections, this.km ?? 0, this.units, 160, this.foodStops);
     document.getElementById('map-elevation-range').textContent = stats ? `${distance(stats.from, this.units)} – ${distance(stats.to, this.units)}` : 'No visible course';
     document.getElementById('map-elevation-summary').textContent = stats ?
       `${distance(stats.visibleKm, this.units)} visible · ${stats.count} section${stats.count === 1 ? '' : 's'} · ↑ ${Math.round(stats.up)} m / ↓ ${Math.round(stats.down)} m${stats.count > 1 ? ' · gaps are off-screen track' : ''}` :
@@ -164,6 +165,23 @@ export class RaceMap {
       marker.on('add', () => marker.getElement().setAttribute('aria-label', label));
       return marker;
     });
+    for (const stop of this.foodStops) {
+      const label = `Food stop: ${stop.name}${stop.approximate ? ' (approximate)' : ''}`;
+      const marker = L.marker([stop.lat, stop.lon], {
+        icon: L.divIcon({ className: 'gpx-marker food-marker', html: 'F', iconSize: [32, 32] }),
+        title: label,
+      }).bindPopup(() => {
+        const content = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = stop.name;
+        const detail = document.createElement('p');
+        detail.textContent = `Food stop · ${stop.approximate ? '≈' : ''}${distance(stop.km, this.units)} from Edale along the course. ${stop.source}.`;
+        content.append(title, detail);
+        return content;
+      });
+      marker.on('add', () => marker.getElement().setAttribute('aria-label', label));
+      markers.push(marker);
+    }
     this.markers.addLayers(markers);
   }
 

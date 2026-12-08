@@ -61,7 +61,7 @@ test('OS styles switch across CRSs without losing course position, controls or m
     await expect(page.locator('.leaflet-control-zoom')).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Enter map fullscreen', exact: true })).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Show current location', exact: true })).toHaveCount(1);
-    await expect(page.locator('#map-waypoint-status')).toContainText('10 race locations only');
+    await expect(page.locator('#map-waypoint-status')).toContainText('10 race locations and 7 food stops');
     await expect(page.locator('.cp-marker')).toHaveCount(0);
     await expect(page.locator('canvas')).toBeVisible();
     await expect(page.locator('#map-elevation-chart svg')).toBeVisible();
@@ -92,7 +92,7 @@ test('Leisure projection assets and route are available after an offline reload'
   await page.reload();
   await expect(page.locator('#map')).toHaveAttribute('data-crs', 'EPSG:27700');
   await expect(page.locator('canvas')).toBeVisible();
-  await expect(page.locator('#map-waypoint-status')).toContainText('10 race locations only');
+  await expect(page.locator('#map-waypoint-status')).toContainText('10 race locations and 7 food stops');
   await expect(page.locator('.cp-marker')).toHaveCount(0);
   await choose(page, 'none');
   await expect(page.locator('#tile-status')).toContainText('Route only');
