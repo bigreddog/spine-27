@@ -1,6 +1,6 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import proj4 from 'proj4';
-import { makeRoute, projectPosition } from '../js/core.js';
+import { atDistance, makeRoute, projectPosition } from '../js/core.js';
 import { BNG } from '../js/map-layers.js';
 import { parseGpx } from './gpx.mjs';
 
@@ -51,11 +51,25 @@ const waypoints = checkpoints.map(cp => ({
   offsetMetres: cp.offsetMetres, source: cp.source, bookGrid: cp.bookGrid ?? null,
   gpxTrackIndex: cp.gpxTrackIndex ?? null,
 }));
+// Venue coordinates or explicitly labelled public map landmarks for informal stops.
+const foodStops = [
+  ['snoopys', 'Snoopy’s at Wessenden Head', 53.5622227, -1.8851430, 'Approximate location at the A635 lay-by near Wessenden Head', true],
+  ['nickys', 'Nicky’s by the M62', 53.6297910, -2.0264966, 'Approximate location at the Pennine Way M62 footbridge', true],
+  ['gargrave-coop', 'Gargrave Co-op', 53.9835008, -2.1042481, 'OpenStreetMap Co-op Food, High Street'],
+  ['malham-village', 'Malham village', 54.0612719, -2.1529001, 'OpenStreetMap village centre', true],
+  ['post-box-pantry', 'Post Box Pantry, Dufton', 54.6196168, -2.4831826, 'OpenStreetMap café, Wood Lane'],
+  ['annies', 'Annie’s in Garrigill', 54.7688113, -2.3983588, 'Approximate location at the OpenStreetMap village centre', true],
+  ['horneystead', 'Horneystead Farm', 55.0897448, -2.2917327, 'OpenStreetMap Horneystead farmyard'],
+].map(([id, name, lat, lon, source, approximate = false]) => {
+  const { km, offMetres, ambiguous } = projectPosition(route, lat, lon);
+  if (ambiguous || offMetres >= 250) throw new Error(`Review the GPX association for food stop ${id}.`);
+  return { id, name, lat, lon, source, approximate, km, ele: atDistance(route, km).ele, offsetMetres: Math.round(offMetres) };
+}).sort((a, b) => a.km - b.km);
 await mkdir('data', { recursive: true });
 await writeFile('data/race.json', JSON.stringify({
   name: 'Winter Spine 2027', start: '2027-01-10T08:00:00Z', limitHours: 156,
   source: 'Supplied 27WinterFullSpine GPX (2 Dec 2026) and race-pack route table, page 3 (v1, 22 Jan 2026).',
-  checkpoints, points, waypoints,
+  checkpoints, points, waypoints, foodStops,
 }));
 console.table(checkpoints.map(cp => ({ station: cp.name, km: cp.km.toFixed(2), offset: cp.offsetMetres, cutoff: cp.cutoff })));
 console.log(`${points.length} points · ${route.totalKm.toFixed(2)} km · ${Math.round(route.ascent)} m ascent (3 m elevation deadband)`);

@@ -2,19 +2,26 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { makeRoute, atDistance } from '../../js/core.js';
 
-test('both maps show only the ten PDF race locations and leave race progress unchanged', async ({ page }) => {
+test('map shows race locations and food stops without changing race progress', async ({ page }) => {
   await page.goto('/#navigate');
-  await expect(page.locator('#map-waypoint-status')).toContainText('10 race locations only');
+  await expect(page.locator('#map-waypoint-status')).toContainText('10 race locations and 7 food stops');
   await expect(page.locator('#map-waypoint-status')).toContainText('route-planning points are hidden');
   await expect(page.locator('.gpx-routepoint')).toHaveCount(0);
   await expect.poll(async () => {
     const groups = await page.locator('.gpx-cluster-count').allTextContents();
-    return groups.reduce((sum, value) => sum + Number(value), 0) + await page.locator('.race-marker').count();
-  }).toBe(10);
+    return groups.reduce((sum, value) => sum + Number(value), 0) + await page.locator('.race-marker, .food-marker').count();
+  }).toBe(17);
   await expect(page.locator('canvas')).toBeVisible();
   await page.getByRole('link', { name: 'Now', exact: true }).click();
   await expect(page.locator('#covered')).toHaveText('0.0 km');
   await expect(page.locator('#course-mini circle')).toHaveCount(11);
+  await expect(page.locator('#next-name')).toHaveText('Hebden Hey');
+  await expect(page.locator('#next-food')).toContainText('Snoopy’s');
+  await expect(page.locator('#elevation-profile .elevation-food-marker')).toHaveCount(2);
+  await page.getByLabel('Elevation profile range').selectOption('full');
+  await expect(page.locator('#elevation-profile .elevation-food-marker')).toHaveCount(7);
+  await page.getByLabel('Elevation profile range').selectOption('20');
+  await expect(page.locator('#elevation-profile .elevation-food-marker')).toHaveCount(0);
   await page.getByRole('link', { name: 'Checkpoints', exact: true }).click();
   await expect(page.locator('.checkpoint')).toHaveCount(10);
 });
@@ -26,6 +33,7 @@ test('race-book marker keeps its supplied grid position rather than being snappe
   const km = Number(race.checkpoints.find(cp => cp.id === 'hawes').km.toFixed(2));
   const centre = atDistance(makeRoute(race.points), km);
   race.waypoints = [point];
+  race.foodStops = [];
   await page.route('**/data/race.json', route => route.fulfill({ json: race }));
   await page.goto('/');
   await page.getByRole('button', { name: 'Update my position', exact: true }).click();
@@ -55,6 +63,7 @@ for (const [id, pointNumber, expectedCoordinates] of [
     const race = JSON.parse(await readFile(new URL('../../data/race.json', import.meta.url), 'utf8'));
     const point = race.waypoints.find(p => p.id === id);
     race.waypoints = [point];
+    race.foodStops = [];
     await page.route('**/data/race.json', route => route.fulfill({ json: race }));
     await page.goto('/#navigate');
     await expect(page.locator('.race-marker.provisional')).toHaveCount(0);
@@ -68,10 +77,28 @@ for (const [id, pointNumber, expectedCoordinates] of [
 test('Byrness remains explicitly provisional because the PDF supplies no grid reference', async ({ page }) => {
   const race = JSON.parse(await readFile(new URL('../../data/race.json', import.meta.url), 'utf8'));
   race.waypoints = [race.waypoints.find(p => p.id === 'byrness')];
+  race.foodStops = [];
   await page.route('**/data/race.json', route => route.fulfill({ json: race }));
   await page.goto('/#navigate');
   await expect(page.locator('.race-marker.provisional')).toHaveCount(1);
   await page.getByRole('button', { name: 'Race point: Byrness (provisional)', exact: true }).click();
   await expect(page.locator('.leaflet-popup-content')).toContainText('no grid reference supplied in the PDF');
   await expect(page.locator('.leaflet-popup-content')).toContainText('Provisional location');
+});
+
+
+test('food stop appears in the visible route profile and opens a map popup', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const race = JSON.parse(await readFile(new URL('../../data/race.json', import.meta.url), 'utf8'));
+  const stop = race.foodStops[0];
+  await page.goto('/#now');
+  await page.getByRole('button', { name: 'Update my position', exact: true }).click();
+  await page.getByLabel('Distance along route (km)').fill(stop.km.toFixed(2));
+  await page.getByRole('button', { name: 'Confirm position', exact: true }).click();
+  await page.getByRole('link', { name: 'Navigate', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Map', exact: true }).selectOption('none');
+  await page.getByRole('button', { name: 'My course position', exact: true }).click();
+  await expect(page.locator('#map-elevation-chart .elevation-food-list')).toContainText(stop.name);
+  await page.getByRole('button', { name: `Food stop: ${stop.name} (approximate)`, exact: true }).click();
+  await expect(page.locator('.leaflet-popup-content')).toContainText(stop.source);
 });

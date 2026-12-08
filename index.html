@@ -52,6 +52,7 @@
             <div class="next-metrics"><div><span class="tiny-label">ASCENT LEFT</span><strong id="next-ascent">—</strong></div><div><span class="tiny-label">MOVING TIME</span><strong id="next-duration">—</strong></div><div><span class="tiny-label">EST. ARRIVAL</span><strong id="next-eta">—</strong></div></div>
             <div id="next-cutoff" class="cutoff-line">Calculating cut-off…</div>
             <a href="#navigate" class="button primary wide">Open navigation <span aria-hidden="true">→</span></a>
+            <p id="next-food" class="food-ahead" hidden></p>
             <p class="micro">No app check-ins needed. Guidance follows course progress; planned stops are estimates, not measured rests.</p>
           </article>
           <article class="journey-card"><div class="card-top"><h2 class="section-label">THE BIG PICTURE</h2><span id="progress-percent" class="tag">0%</span></div><div class="journey-art"><svg id="course-mini" viewBox="0 0 260 240" role="img" aria-label="Course overview from Edale to Kirk Yetholm"></svg></div><div class="journey-stats"><div><strong id="covered">—</strong><span class="tiny-label">COVERED</span></div><div><strong id="remaining">—</strong><span class="tiny-label">TO THE BORDER HOTEL</span></div></div><progress id="race-progress" max="100" value="0" aria-label="Race distance completed"></progress><p id="position-source" class="micro">Manual position · Edale start</p><button id="manual-open" class="secondary wide">Update my position</button></article>
@@ -74,7 +75,7 @@
         </div>
         <div class="map-footer"><span id="map-position">Position not acquired</span><span id="tile-status" role="status">Route only · no background map</span></div>
         <p id="map-distance-status" class="micro map-distance-status">Distance markers follow the map zoom.</p>
-        <div class="map-legend"><span><i class="map-line"></i> GPX route</span><span><i class="map-line covered-line"></i> Covered</span><span><i class="map-point"></i> Aid / control / start / finish</span></div>
+        <div class="map-legend"><span><i class="map-line"></i> GPX route</span><span><i class="map-line covered-line"></i> Covered</span><span><i class="map-point"></i> Aid / control / start / finish</span><span><i class="food-symbol" aria-hidden="true">F</i> Food stop</span></div>
         <p id="map-waypoint-status" class="notice"></p>
         <p class="notice warning">Not turn-by-turn navigation. Follow the updated GPX line and official diversions. The ten-site list is retained: CP1 uses the GPX spur turnaround and CP1.5 uses the earlier GPX marked waypoint. Other race-book grid references have limited precision. Byrness remains amber/provisional because no grid is supplied in the PDF; confirm its hall location with race HQ.</p>
         <article class="panel"><h2>Offline map coverage</h2><p id="cache-status">Visited tiles only. No area download or guarantee of coverage.</p><div class="button-row"><button id="cache-inspect">Check saved tiles</button><button id="cache-clear">Clear saved tiles</button></div><p class="micro">OSM standard tiles are never added to our persistent tile cache. Custom/OS caching requires permission in settings. Browser storage can be evicted.</p></article>

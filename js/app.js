@@ -64,9 +64,9 @@ function refreshViews() {
     $('data-warning').replaceChildren(document.createTextNode('GPX is authoritative (420.2 km). CP1 and CP1.5 use GPX locations, not the older book grids. Byrness remains provisional. '));
     const link = element('a', 'Verify source notes'); link.href = '#more'; $('data-warning').append(link);
   }
-  renderDashboard(route, cps, race, clock, !!simulated);
+  renderDashboard(route, cps, race, clock, !!simulated, data.foodStops);
   renderMini(route, data.waypoints, race.km);
-  renderProfile(route, cps, race);
+  renderProfile(route, cps, race, data.foodStops);
   renderCheckpoints(route, cps, race, clock);
   renderRoutine();
   const context = targetContext();
@@ -142,7 +142,7 @@ async function switchView() {
     } catch (error) { notify(error.message, true); }
   }
   if (view === 'more') populateForms();
-  if (view === 'now') renderProfile(route, checkpoints(), current());
+  if (view === 'now') renderProfile(route, checkpoints(), current(), data.foodStops);
   if (changed) {
     $('main').focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -292,7 +292,7 @@ async function workerMessage(type) {
 
 function bindEvents() {
   window.addEventListener('hashchange', switchView);
-  window.addEventListener('resize', () => { if (activeView === 'now') renderProfile(route, checkpoints(), current()); });
+  window.addEventListener('resize', () => { if (activeView === 'now') renderProfile(route, checkpoints(), current(), data.foodStops); });
   for (const name of ['online', 'offline']) window.addEventListener(name, connectionStatus);
   $('theme-toggle').addEventListener('click', () => {
     const light = document.body.classList.toggle('light');
@@ -300,7 +300,7 @@ function bindEvents() {
     $('theme-toggle').setAttribute('aria-label', light ? 'Switch to night theme' : 'Switch to light theme');
     try { localStorage.setItem('spine27-theme', light ? 'light' : 'dark'); } catch (error) { notify(`Theme cannot be saved: ${error.message}`, true); }
   });
-  $('profile-range').addEventListener('change', () => renderProfile(route, checkpoints(), current()));
+  $('profile-range').addEventListener('change', () => renderProfile(route, checkpoints(), current(), data.foodStops));
   $('manual-open').addEventListener('click', () => { $('manual-dialog').querySelector('.dialog-message')?.remove(); $('manual-km').value = current().km.toFixed(2); $('manual-dialog').showModal(); });
   $('manual-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -501,6 +501,7 @@ async function init() {
   if (!response.ok) throw new Error(`Race data failed to load (HTTP ${response.status}). Open online once and retry.`);
   data = await response.json(); route = makeRoute(data.points);
   if (!Array.isArray(data.waypoints)) throw new Error('Race location data is missing. Run npm run setup and reload online.');
+  data.foodStops ??= [];
   try {
     const saved = readSaved(RACE_KEY);
     if (saved) {
@@ -524,7 +525,7 @@ async function init() {
     }
     if (localStorage.getItem('spine27-theme') === 'light') { document.body.classList.add('light'); text('theme-toggle', 'Night view'); $('theme-toggle').setAttribute('aria-label', 'Switch to night theme'); }
   } catch (error) { notify(`Saved display / forecast could not be loaded: ${error.message}. Refresh weather when connected.`, true); }
-  map = new RaceMap(route, data.waypoints, (type, value) => {
+  map = new RaceMap(route, data.waypoints, data.foodStops, (type, value) => {
     if (type === 'tiles') text('tile-status', value);
     if (type === 'follow') { text('follow-toggle', 'Follow off'); $('follow-toggle').setAttribute('aria-pressed', 'false'); }
     if (type === 'location-toggle') toggleMapLocation();
@@ -536,7 +537,7 @@ async function init() {
   $('map-layer').value = mapConfig.layer;
   text('layer-description', MAP_LAYERS[mapConfig.layer].guide);
   const provisional = data.waypoints.filter(p => p.approximate).map(p => p.name);
-  text('map-waypoint-status', `${data.waypoints.length} race locations only: the PDF's aid stations, monitoring points, start and finish. GPX route-planning points are hidden.${provisional.length ? ` Provisional locations: ${provisional.join(', ')}.` : ''} Count badges group nearby locations.`);
+  text('map-waypoint-status', `${data.waypoints.length} race locations and ${data.foodStops.length} food stops. Food availability and opening hours may vary. GPX route-planning points are hidden.${provisional.length ? ` Provisional locations: ${provisional.join(', ')}.` : ''} Count badges group nearby locations.`);
   bindEvents(); populateForms(); connectionStatus(); refreshViews(); switchView(); setupOffline();
   setInterval(() => { if (!document.hidden) refreshViews(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshViews(); });

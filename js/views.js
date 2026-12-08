@@ -32,7 +32,7 @@ function metric(parent, label, value) {
   parent.append(span);
 }
 
-export function renderDashboard(route, checkpoints, race, now, simulation) {
+export function renderDashboard(route, checkpoints, race, now, simulation, foodStops) {
   const start = Date.parse(race.start), base = Math.max(start, now), elapsed = (now - start) / 3600000;
   const cp = nextCheckpoint(checkpoints, race.km);
   const units = race.settings.units;
@@ -42,6 +42,9 @@ export function renderDashboard(route, checkpoints, race, now, simulation) {
   text('progress-percent', `${Math.floor(race.km / route.totalKm * 100)}%`);
   $('race-progress').value = race.km / route.totalKm * 100;
   text('position-source', race.positionSource);
+  const nextFood = foodStops.find(stop => stop.km >= race.km - .25);
+  $('next-food').hidden = !nextFood;
+  text('next-food', nextFood ? `Next food stop · ${nextFood.name} · ${nextFood.approximate ? '≈' : ''}${distance(Math.max(0, nextFood.km - race.km), units)} along the course` : '');
   if (!cp) {
     const complete = race.km >= route.totalKm;
     text('next-name', complete ? 'Route complete.' : 'No upcoming checkpoint');
@@ -115,18 +118,18 @@ export function renderMini(route, waypoints, km) {
   svg.innerHTML = `<path d="${path}" fill="none" stroke="var(--border)" stroke-width="5"/><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity=".8"/>${waypoints.map(p => `<circle cx="${x(p)}" cy="${y(p)}" r="3" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>`).join('')}<circle cx="${x(point)}" cy="${y(point)}" r="7" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/><text x="135" y="16" fill="var(--muted)" font-size="9" font-family="monospace">KIRK YETHOLM</text><text x="135" y="230" fill="var(--muted)" font-size="9" font-family="monospace">EDALE</text><text x="225" y="40" fill="var(--muted)" font-size="10">N ↑</text>`;
 }
 
-export function renderProfile(route, checkpoints, race) {
+export function renderProfile(route, checkpoints, race, foodStops) {
   const selection = $('profile-range').value;
   const cp = nextCheckpoint(checkpoints, race.km);
   const from = selection === 'full' ? 0 : race.km;
   const to = selection === 'full' ? route.totalKm : selection === '20' ? Math.min(route.totalKm, from + 20) : Math.max(from, cp?.km ?? route.totalKm);
   const start = atDistance(route, from), end = atDistance(route, to);
   const points = [start, ...route.points.filter(p => p.km > from && p.km < to), end];
-  renderElevationChart($('elevation-profile'), [points], race.km, race.settings.units);
+  renderElevationChart($('elevation-profile'), [points], race.km, race.settings.units, 205, foodStops);
   text('profile-summary', `↑ ${Math.round(Math.max(0, end.up - start.up))} m / ↓ ${Math.round(Math.max(0, end.down - start.down))} m`);
 }
 
-export function renderElevationChart(container, sections, km, units, height = 205) {
+export function renderElevationChart(container, sections, km, units, height, foodStops) {
   if (!sections.length) {
     container.replaceChildren(element('p', 'No GPX track in this view. Pan back to the course or choose Whole route.', 'micro empty-profile'));
     return null;
@@ -152,10 +155,23 @@ export function renderElevationChart(container, sections, km, units, height = 20
     const fraction = i / (tickCount - 1), value = from + (to - from) * fraction;
     return `<text x="${42 + fraction * span}" y="${height - 11}" text-anchor="${i === 0 ? 'start' : i === tickCount - 1 ? 'end' : 'middle'}" fill="var(--muted)" font-size="11">${distance(value, units)}</text>`;
   }).join('');
-  const onScreen = sections.some(section => km >= section[0].km && km <= section.at(-1).km);
+  const contains = km => sections.some(section => km >= section[0].km && km <= section.at(-1).km);
+  const visibleFood = foodStops.filter(stop => contains(stop.km));
+  const foodMarkers = visibleFood.map(stop =>
+    `<circle class="elevation-food-marker" cx="${x(stop)}" cy="${y(stop)}" r="5"/>`
+  ).join('');
+  const onScreen = contains(km);
   const markerX = x({ km });
   const marker = onScreen ? `<line x1="${markerX}" x2="${markerX}" y1="${top}" y2="${baseline + 2}" stroke="var(--warning)" stroke-dasharray="4 4"/>` : '';
-  container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" data-from-km="${from}" data-to-km="${to}" data-visible-km="${visibleKm}" data-section-count="${sections.length}" aria-label="Elevation profile, ${distance(from, units)} to ${distance(to, units)}, ${distance(visibleKm, units)} visible in ${sections.length} section${sections.length === 1 ? '' : 's'}, ${Math.round(up)} metres of ascent"><defs><linearGradient id="${gradient}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".3"/><stop offset="100%" stop-color="var(--accent)" stop-opacity=".03"/></linearGradient></defs>${grids}${paths}${marker}${ticks}</svg>`;
+  container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" data-from-km="${from}" data-to-km="${to}" data-visible-km="${visibleKm}" data-section-count="${sections.length}" aria-label="Elevation profile, ${distance(from, units)} to ${distance(to, units)}, ${distance(visibleKm, units)} visible in ${sections.length} section${sections.length === 1 ? '' : 's'}, ${Math.round(up)} metres of ascent"><defs><linearGradient id="${gradient}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".3"/><stop offset="100%" stop-color="var(--accent)" stop-opacity=".03"/></linearGradient></defs>${grids}${paths}${marker}${foodMarkers}${ticks}</svg>`;
+  if (visibleFood.length) {
+    const list = element('ul', undefined, 'elevation-food-list micro');
+    list.setAttribute('aria-label', 'Food stops on the elevation profile');
+    for (const stop of visibleFood) {
+      list.append(element('li', `${stop.name} · ${stop.approximate ? '≈' : ''}${distance(stop.km, units)}`));
+    }
+    container.append(list);
+  }
   return { from, to, visibleKm, up, down, count: sections.length };
 }
 
