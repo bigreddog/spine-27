@@ -261,8 +261,10 @@ Persistent map caching is separate and off by default:
 
 **Every changed runtime/data deployment must bump `VERSION` in `sw.js`.** Add new
 runtime files to `corePaths`; changing the version alone cannot cache an omitted
-module. Updates wait for existing tabs to close instead of forcing a new app into
-an active race. PRD/development/test files need not be added to the offline core.
+module. More displays the active worker’s release version. A downloaded update
+waits for existing app tabs to close. The user can choose Force update to activate
+a fully downloaded release and reload open app tabs. PRD/development/test files
+need not be added to the offline core.
 
 ## 7. Data, persistence and security contracts
 

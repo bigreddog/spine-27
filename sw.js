@@ -1,4 +1,4 @@
-const VERSION = 'spine27-v1.2.3';
+const VERSION = 'spine27-v1.2.4';
 const CORE = `${VERSION}-core`;
 const TILES = 'spine27-permitted-tiles-v1';
 const POLICIES = 'spine27-tile-policies-v1';
@@ -123,6 +123,14 @@ self.addEventListener('fetch', event => {
 self.addEventListener('message', event => {
   const source = event.source;
   if (!source || !source.url?.startsWith(scopeURL)) return;
+  if (event.data?.type === 'ACTIVATE_UPDATE') {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
+  if (event.data?.type === 'APP_VERSION') {
+    event.ports[0]?.postMessage({ version: VERSION.replace('spine27-v', '') });
+    return;
+  }
   if (event.data?.type === 'TILE_CONFIG') {
     configurations.set(source.id, event.data.spec);
     event.waitUntil((async () => {

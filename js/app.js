@@ -474,17 +474,84 @@ function connectionStatus() {
   $('connection').title = 'Browser connectivity indicator only. Online does not guarantee tile or forecast availability.';
 }
 
+function waitForWorker(worker, states) {
+  return new Promise((resolve, reject) => {
+    const finish = error => {
+      clearTimeout(timer);
+      worker.removeEventListener('statechange', check);
+      if (error) reject(error);
+      else resolve();
+    };
+    const check = () => {
+      if (worker.state === 'redundant') finish(new Error('The new release could not be installed.'));
+      else if (states.includes(worker.state)) finish();
+    };
+    const timer = setTimeout(() => finish(new Error('The update timed out. Try again when you have a stable connection.')), 45000);
+    worker.addEventListener('statechange', check);
+    check();
+  });
+}
+
+function bindAppUpdates(registration) {
+  const checkButton = $('check-update'), forceButton = $('force-update');
+  async function update(force) {
+    checkButton.disabled = forceButton.disabled = true;
+    try {
+      if (!registration.waiting) {
+        if (!registration.installing) {
+          if (!navigator.onLine) throw new Error('You’re offline. Connect to check for a new release.');
+          text('update-status', 'Checking for updates…');
+          await registration.update();
+        }
+        if (registration.installing) {
+          text('update-status', 'Downloading the new release for offline use…');
+          await waitForWorker(registration.installing, ['installed', 'activated']);
+        }
+      }
+      const waiting = registration.waiting;
+      if (!waiting) {
+        text('update-status', 'You’re already on the latest release.');
+      } else if (force) {
+        text('update-status', 'Applying update and reloading…');
+        waiting.postMessage({ type: 'ACTIVATE_UPDATE' });
+        await waitForWorker(waiting, ['activated']);
+        location.reload();
+        return;
+      } else {
+        text('update-status', 'Update ready. Close all app tabs and reopen, or choose Force update to apply it now.');
+      }
+    } catch (error) {
+      text('update-status', `Could not update the app. ${error.message}`);
+    }
+    checkButton.disabled = forceButton.disabled = false;
+  }
+  checkButton.addEventListener('click', () => update(false));
+  forceButton.addEventListener('click', () => update(true));
+  checkButton.disabled = forceButton.disabled = false;
+}
+
 async function setupOffline() {
-  if (!('serviceWorker' in navigator) || !isSecureContext) { text('offline-status', 'Offline installation unavailable. Serve this folder over HTTPS or localhost.'); return; }
+  if (!('serviceWorker' in navigator) || !isSecureContext) {
+    text('offline-status', 'Offline installation unavailable. Serve this folder over HTTPS or localhost.');
+    text('app-version', 'Unavailable');
+    text('update-status', 'App updates require HTTPS or localhost and service worker support.');
+    return;
+  }
   try {
-    const registration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+    let controlled = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (controlled && navigator.serviceWorker.controller) {
+        location.reload();
+        return;
+      }
+      controlled = !!navigator.serviceWorker.controller;
       const layer = map.tileSpec;
       map.configureWorker().then(() => {
         if (layer === map.tileSpec && layer?.cacheAllowed) map.tiles?.redraw();
       }).catch(error => notify(error.message, true));
     });
     navigator.serviceWorker.addEventListener('message', event => { if (event.data?.type === 'TILE_ERROR' && map.tileSpec?.cacheAllowed) text('tile-status', event.data.message); });
+    const registration = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
     let timer;
     try {
       await Promise.race([navigator.serviceWorker.ready, new Promise((_resolve, reject) => {
@@ -492,8 +559,19 @@ async function setupOffline() {
       })]);
     } finally { clearTimeout(timer); }
     text('offline-status', 'Offline core ready: app, local Leaflet, full GPX-derived route, original GPX, checkpoints and race book saved. Forecasts need an explicit refresh; background map tiles are separate.');
-    if (registration.waiting) notify('An app update is ready. Close all app tabs, then reopen when safe; updates are not forced during your race.');
-  } catch (error) { text('offline-status', `Offline setup failed: ${error.message}. Do not rely on offline access until this is resolved.`); }
+    bindAppUpdates(registration);
+    if (registration.waiting) text('update-status', 'Update ready. Close all app tabs and reopen, or choose Force update to apply it now.');
+    try {
+      const { version } = await workerMessage('APP_VERSION');
+      text('app-version', version);
+    } catch {
+      text('app-version', 'Unavailable');
+    }
+  } catch (error) {
+    text('offline-status', `Offline setup failed: ${error.message}. Do not rely on offline access until this is resolved.`);
+    text('app-version', 'Unavailable');
+    text('update-status', 'Reload online to enable app updates.');
+  }
 }
 
 async function init() {

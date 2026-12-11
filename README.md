@@ -123,6 +123,13 @@ support the required module fetching/service worker/geolocation features.
 All race times use **Europe/London**. Date-entry fields are explicitly January
 UK winter time (GMT), regardless of the phone's timezone.
 
+### App updates
+
+**More → App updates** shows the installed version. **Check for updates**
+downloads a new release when available. It takes effect after all app tabs
+close. **Force update** checks and applies a ready release immediately,
+reloading open app tabs and ending any active simulations.
+
 ### ETA assumptions
 
 Moving hours = `(km / speed + ascent metres / climb rate + descent metres / 6000)
