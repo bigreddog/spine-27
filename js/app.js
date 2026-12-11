@@ -603,7 +603,7 @@ async function init() {
     }
     if (localStorage.getItem('spine27-theme') === 'light') { document.body.classList.add('light'); text('theme-toggle', 'Night view'); $('theme-toggle').setAttribute('aria-label', 'Switch to night theme'); }
   } catch (error) { notify(`Saved display / forecast could not be loaded: ${error.message}. Refresh weather when connected.`, true); }
-  map = new RaceMap(route, data.waypoints, data.foodStops, (type, value) => {
+  map = new RaceMap(route, data.waypoints, data.foodStops, checkpoints, (type, value) => {
     if (type === 'tiles') text('tile-status', value);
     if (type === 'follow') { text('follow-toggle', 'Follow off'); $('follow-toggle').setAttribute('aria-pressed', 'false'); }
     if (type === 'location-toggle') toggleMapLocation();

@@ -24,5 +24,8 @@
 .food-symbol { display:inline-grid; place-items:center; width:17px; height:17px; margin-right:.35rem; font:700 11px var(--mono); }
 .food-ahead { border-left:3px solid #78b4db; margin-top:.85rem; padding-left:.65rem; font-size:.85rem; }
 .elevation-food-marker { fill:#8dc5eb; stroke:#102637; stroke-width:1.5; }
-.elevation-food-list { list-style:none; display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin:.25rem 0 .4rem; padding:0; }
-.elevation-food-list li::before { content:""; display:inline-block; width:.6rem; height:.6rem; margin-right:.35rem; border:1px solid #102637; border-radius:50%; background:#8dc5eb; }
+.elevation-point-list { list-style:none; display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin:.25rem 0 .4rem; padding:0; }
+.elevation-point-list li::before { content:""; display:inline-block; width:.6rem; height:.6rem; margin-right:.35rem; border:1px solid #102637; }
+.elevation-food-list li::before { border-radius:50%; background:#8dc5eb; }
+.elevation-checkpoint-marker { fill:none; stroke:var(--warning); stroke-width:2; }
+.elevation-checkpoint-list li::before { border:2px solid var(--warning); }

@@ -129,7 +129,7 @@ export function renderProfile(route, checkpoints, race, foodStops) {
   text('profile-summary', `↑ ${Math.round(Math.max(0, end.up - start.up))} m / ↓ ${Math.round(Math.max(0, end.down - start.down))} m`);
 }
 
-export function renderElevationChart(container, sections, km, units, height, foodStops) {
+export function renderElevationChart(container, sections, km, units, height, foodStops, checkpoints = []) {
   if (!sections.length) {
     container.replaceChildren(element('p', 'No GPX track in this view. Pan back to the course or choose Whole route.', 'micro empty-profile'));
     return null;
@@ -160,12 +160,24 @@ export function renderElevationChart(container, sections, km, units, height, foo
   const foodMarkers = visibleFood.map(stop =>
     `<circle class="elevation-food-marker" cx="${x(stop)}" cy="${y(stop)}" r="5"/>`
   ).join('');
+  const visibleCheckpoints = checkpoints.filter(cp => contains(cp.km));
+  const checkpointMarkers = visibleCheckpoints.map(cp =>
+    `<rect class="elevation-checkpoint-marker" x="${x(cp) - 6}" y="${y(cp) - 6}" width="12" height="12"/>`
+  ).join('');
   const onScreen = contains(km);
   const markerX = x({ km });
   const marker = onScreen ? `<line x1="${markerX}" x2="${markerX}" y1="${top}" y2="${baseline + 2}" stroke="var(--warning)" stroke-dasharray="4 4"/>` : '';
-  container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" data-from-km="${from}" data-to-km="${to}" data-visible-km="${visibleKm}" data-section-count="${sections.length}" aria-label="Elevation profile, ${distance(from, units)} to ${distance(to, units)}, ${distance(visibleKm, units)} visible in ${sections.length} section${sections.length === 1 ? '' : 's'}, ${Math.round(up)} metres of ascent"><defs><linearGradient id="${gradient}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".3"/><stop offset="100%" stop-color="var(--accent)" stop-opacity=".03"/></linearGradient></defs>${grids}${paths}${marker}${foodMarkers}${ticks}</svg>`;
+  container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" data-from-km="${from}" data-to-km="${to}" data-visible-km="${visibleKm}" data-section-count="${sections.length}" aria-label="Elevation profile, ${distance(from, units)} to ${distance(to, units)}, ${distance(visibleKm, units)} visible in ${sections.length} section${sections.length === 1 ? '' : 's'}, ${Math.round(up)} metres of ascent"><defs><linearGradient id="${gradient}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".3"/><stop offset="100%" stop-color="var(--accent)" stop-opacity=".03"/></linearGradient></defs>${grids}${paths}${marker}${foodMarkers}${checkpointMarkers}${ticks}</svg>`;
+  if (visibleCheckpoints.length) {
+    const list = element('ul', undefined, 'elevation-point-list elevation-checkpoint-list micro');
+    list.setAttribute('aria-label', 'Checkpoints on the elevation profile');
+    for (const cp of visibleCheckpoints) {
+      list.append(element('li', `CP ${cp.number} · ${cp.name} · ${cp.approximate && !cp.corrected ? '≈' : ''}${distance(cp.km, units)}`));
+    }
+    container.append(list);
+  }
   if (visibleFood.length) {
-    const list = element('ul', undefined, 'elevation-food-list micro');
+    const list = element('ul', undefined, 'elevation-point-list elevation-food-list micro');
     list.setAttribute('aria-label', 'Food stops on the elevation profile');
     for (const stop of visibleFood) {
       list.append(element('li', `${stop.name} · ${stop.approximate ? '≈' : ''}${distance(stop.km, units)}`));

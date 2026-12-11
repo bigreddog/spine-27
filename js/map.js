@@ -6,10 +6,11 @@ import { MapPanelControls } from './map-controls.js';
 export { tileConfiguration } from './map-layers.js';
 
 export class RaceMap {
-  constructor(route, waypoints, foodStops, report) {
+  constructor(route, waypoints, foodStops, getCheckpoints, report) {
     this.route = route;
     this.waypoints = waypoints;
     this.foodStops = foodStops;
+    this.getCheckpoints = getCheckpoints;
     this.report = report;
     this.map = null;
     this.follow = false;
@@ -124,7 +125,10 @@ export class RaceMap {
 
   renderVisibleProfile() {
     if (!this.visibleSections) return;
-    const stats = renderElevationChart(document.getElementById('map-elevation-chart'), this.visibleSections, this.km ?? 0, this.units, 160, this.foodStops);
+    const checkpoints = this.getCheckpoints()
+      .filter(cp => cp.type === 'checkpoint' || cp.type === 'monitor')
+      .map(cp => ({ ...cp, ele: atDistance(this.route, cp.km).ele }));
+    const stats = renderElevationChart(document.getElementById('map-elevation-chart'), this.visibleSections, this.km ?? 0, this.units, 160, this.foodStops, checkpoints);
     document.getElementById('map-elevation-range').textContent = stats ? `${distance(stats.from, this.units)} – ${distance(stats.to, this.units)}` : 'No visible course';
     document.getElementById('map-elevation-summary').textContent = stats ?
       `${distance(stats.visibleKm, this.units)} visible · ${stats.count} section${stats.count === 1 ? '' : 's'} · ↑ ${Math.round(stats.up)} m / ↓ ${Math.round(stats.down)} m${stats.count > 1 ? ' · gaps are off-screen track' : ''}` :

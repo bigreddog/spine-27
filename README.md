@@ -81,6 +81,8 @@ support the required module fetching/service worker/geolocation features.
   in the viewport. It clips crossing segments at the screen edges, including when
   both original vertices are outside the view. Separate visible passes are plotted
   with gaps for off-screen terrain, not joined into an invented continuous profile.
+  Checkpoints and monitoring points within the visible track are marked with
+  squares and listed by number, name and course distance.
   Pan, zoom, resize, follow and switching map projections all refresh the strip;
   no visible track produces an explicit empty state. All of this works offline.
   OS Leisure uses grid north; Web Mercator layers use true north. Switching
