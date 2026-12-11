@@ -1,4 +1,4 @@
-const VERSION = 'spine27-v1.2.2';
+const VERSION = 'spine27-v1.2.3';
 const CORE = `${VERSION}-core`;
 const TILES = 'spine27-permitted-tiles-v1';
 const POLICIES = 'spine27-tile-policies-v1';

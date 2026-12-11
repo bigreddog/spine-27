@@ -6,14 +6,14 @@
       <name>Lindley Chambers - Community</name>
     </author>
     <link href="https://www.outdooractive.com/r/327542071"/>
-    <time>2026-12-02T05:20:12.060Z</time>
+    <time>2026-12-09T16:31:43.401Z</time>
     <extensions>
       <oa:oaCategory>hikingTourTrail</oa:oaCategory>
     </extensions>
   </metadata>
   <trk>
     <name>27WinterFullSpine</name>
-    <desc>Winter full Spine Route including a small diversion just after CP at Bellingham and the new CP1 location.</desc>
+    <desc>Winter full Spine Route including a small diversion just after CP at Bellingham and the new CP1 location. Plus the last minute diversion just before Byrness</desc>
     <type>hikingTourTrail</type>
     <trkseg>
       <trkpt lat="53.364761" lon="-1.813691">
@@ -13221,56 +13221,59 @@
       <trkpt lat="55.296569" lon="-2.340175">
         <ele>197.90588</ele>
       </trkpt>
-      <trkpt lat="55.296765" lon="-2.341697">
-        <ele>196.33943</ele>
+      <trkpt lat="55.297175" lon="-2.340474">
+        <ele>203.5185</ele>
       </trkpt>
-      <trkpt lat="55.297045" lon="-2.342277">
-        <ele>197.43947</ele>
+      <trkpt lat="55.297664" lon="-2.341161">
+        <ele>207.88302</ele>
       </trkpt>
-      <trkpt lat="55.297752" lon="-2.343077">
-        <ele>197.60345</ele>
+      <trkpt lat="55.298201" lon="-2.341633">
+        <ele>206.63005</ele>
       </trkpt>
-      <trkpt lat="55.298074" lon="-2.343155">
-        <ele>197.45832</ele>
+      <trkpt lat="55.298739" lon="-2.34189">
+        <ele>211.98966</ele>
       </trkpt>
-      <trkpt lat="55.298545" lon="-2.343006">
-        <ele>199.15416</ele>
+      <trkpt lat="55.299252" lon="-2.342405">
+        <ele>213.68339</ele>
       </trkpt>
-      <trkpt lat="55.299299" lon="-2.343419">
-        <ele>202.04925</ele>
+      <trkpt lat="55.29974" lon="-2.342663">
+        <ele>217.29488</ele>
       </trkpt>
-      <trkpt lat="55.299437" lon="-2.34411">
-        <ele>198.59053</ele>
+      <trkpt lat="55.300156" lon="-2.343006">
+        <ele>218.19555</ele>
       </trkpt>
-      <trkpt lat="55.299813" lon="-2.344876">
-        <ele>198.30148</ele>
+      <trkpt lat="55.301035" lon="-2.343478">
+        <ele>223.16646</ele>
       </trkpt>
-      <trkpt lat="55.300732" lon="-2.345298">
-        <ele>198.98644</ele>
+      <trkpt lat="55.301597" lon="-2.34365">
+        <ele>223.11472</ele>
       </trkpt>
-      <trkpt lat="55.301505" lon="-2.346036">
-        <ele>199.83391</ele>
+      <trkpt lat="55.302403" lon="-2.343693">
+        <ele>228.10661</ele>
       </trkpt>
-      <trkpt lat="55.301864" lon="-2.346594">
-        <ele>199.25835</ele>
+      <trkpt lat="55.302965" lon="-2.343135">
+        <ele>230.14689</ele>
       </trkpt>
-      <trkpt lat="55.302294" lon="-2.347329">
-        <ele>199.6485</ele>
+      <trkpt lat="55.303625" lon="-2.343478">
+        <ele>226.07632</ele>
       </trkpt>
-      <trkpt lat="55.30262" lon="-2.348105">
-        <ele>200.38877</ele>
+      <trkpt lat="55.304187" lon="-2.344122">
+        <ele>222.43159</ele>
       </trkpt>
-      <trkpt lat="55.303134" lon="-2.350697">
-        <ele>202.11725</ele>
+      <trkpt lat="55.304724" lon="-2.344551">
+        <ele>221.39215</ele>
       </trkpt>
-      <trkpt lat="55.303391" lon="-2.351072">
-        <ele>202.0408</ele>
+      <trkpt lat="55.305432" lon="-2.345195">
+        <ele>218.10121</ele>
       </trkpt>
-      <trkpt lat="55.30436" lon="-2.352105">
-        <ele>203.38049</ele>
+      <trkpt lat="55.305384" lon="-2.346225">
+        <ele>211.51833</ele>
       </trkpt>
-      <trkpt lat="55.30473" lon="-2.351575">
-        <ele>202.99123</ele>
+      <trkpt lat="55.305286" lon="-2.347212">
+        <ele>206.85116</ele>
+      </trkpt>
+      <trkpt lat="55.304797" lon="-2.348928">
+        <ele>203.1804</ele>
       </trkpt>
       <trkpt lat="55.305068" lon="-2.350629">
         <ele>202.73075</ele>

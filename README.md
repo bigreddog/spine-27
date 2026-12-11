@@ -166,8 +166,9 @@ supplies a compatible, authorised endpoint and required attribution.
 
 ## Sources and limitations
 
-- `t327542071_27winterfullspine.gpx`: 4,627 points; updated 2 December 2026;
-  metadata explicitly mentions new CP1 and the Bellingham diversion. All
+- `t327542071_27winterfullspine.gpx`: 4,628 points, exported 9 December 2026.
+  The track includes the new CP1, the Bellingham diversion and the diversion
+  just before Byrness. All
   navigation follows these original coordinates.
 - Horizontal GPX distance is about **420.2 km / 261.1 miles**, not the race book's
   advertised 268 miles. No scaling is applied.

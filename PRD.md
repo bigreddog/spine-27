@@ -69,8 +69,9 @@ checkpoint visit confirmation.
 
 ### Source files
 
-- `t327542071_27winterfullspine.gpx`: 4,627 track points, exported 2 December 2026.
-  Its metadata mentions the new CP1 and Bellingham diversion.
+- `t327542071_27winterfullspine.gpx`: 4,628 track points, exported 9 December 2026.
+  Its track description records the new CP1, the Bellingham diversion and
+  the diversion just before Byrness.
 - `winterspine27_racepack_v44-pdf.pdf`: race-book rules and ten-site list; route
   table on page 3. The booklet identifies itself as v1, updated 22 January 2026.
 - `data/race.json`: generated app data, not a hand-maintained alternative source.

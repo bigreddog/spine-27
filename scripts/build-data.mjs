@@ -68,7 +68,7 @@ const foodStops = [
 await mkdir('data', { recursive: true });
 await writeFile('data/race.json', JSON.stringify({
   name: 'Winter Spine 2027', start: '2027-01-10T08:00:00Z', limitHours: 156,
-  source: 'Supplied 27WinterFullSpine GPX (2 Dec 2026) and race-pack route table, page 3 (v1, 22 Jan 2026).',
+  source: 'Supplied 27WinterFullSpine GPX (9 Dec 2026, including the approach diversion before Byrness) and race-pack route table, page 3 (v1, 22 Jan 2026).',
   checkpoints, points, waypoints, foodStops,
 }));
 console.table(checkpoints.map(cp => ({ station: cp.name, km: cp.km.toFixed(2), offset: cp.offsetMetres, cutoff: cp.cutoff })));
