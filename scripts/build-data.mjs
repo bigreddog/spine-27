@@ -52,17 +52,27 @@ const waypoints = checkpoints.map(cp => ({
   gpxTrackIndex: cp.gpxTrackIndex ?? null,
 }));
 // Venue coordinates or explicitly labelled public map landmarks for informal stops.
+// Reviewed detours have individual limits on their distance from the GPX.
 const foodStops = [
   ['snoopys', 'Snoopy’s at Wessenden Head', 53.5622227, -1.8851430, 'Approximate location at the A635 lay-by near Wessenden Head', true],
   ['nickys', 'Nicky’s by the M62', 53.6297910, -2.0264966, 'Approximate location at the Pennine Way M62 footbridge', true],
+  ['white-house', 'The White House, Blackstone Edge', 53.657534, -2.049105, 'OpenStreetMap pub, Halifax Road'],
+  ['hare-and-hounds', 'Hare & Hounds, Lothersdale', 53.9098036, -2.0642412, 'OpenStreetMap pub, Dale End'],
   ['gargrave-coop', 'Gargrave Co-op', 53.9835008, -2.1042481, 'OpenStreetMap Co-op Food, High Street'],
   ['malham-village', 'Malham village', 54.0612719, -2.1529001, 'OpenStreetMap village centre', true],
+  ['crown-horton', 'The Crown Hotel, Horton-in-Ribblesdale', 54.1500789, -2.2957829, 'OpenStreetMap pub on the Pennine Way'],
+  ['hawes-chippie', 'The Chippie, Hawes', 54.3041395, -2.2001374, 'OpenStreetMap fish-and-chip shop, Market Place'],
+  ['keartons', 'Keartons tearoom, Thwaite', 54.3794157, -2.1677743, 'OpenStreetMap Kearton GuestHouse'],
+  ['tan-hill', 'Tan Hill Inn', 54.4556708, -2.1602853, 'OpenStreetMap Tan Hill Inn'],
+  ['middleton-coop', 'Co-op, Middleton-in-Teesdale', 54.6237528, -2.0806508, 'OpenStreetMap Co-op Food, Chapel Row', false, 500],
   ['post-box-pantry', 'Post Box Pantry, Dufton', 54.6196168, -2.4831826, 'OpenStreetMap café, Wood Lane'],
   ['annies', 'Annie’s in Garrigill', 54.7688113, -2.3983588, 'Approximate location at the OpenStreetMap village centre', true],
+  ['greenhead-hotel', 'Greenhead Hotel', 54.9817604, -2.5331444, 'OpenStreetMap Greenhead Hotel, Station Road', false, 700],
+  ['twice-brewed', 'Twice Brewed Inn', 54.9958327, -2.3907105, 'OpenStreetMap Twice Brewed Inn, Once Brewed', false, 800],
   ['horneystead', 'Horneystead Farm', 55.0897448, -2.2917327, 'OpenStreetMap Horneystead farmyard'],
-].map(([id, name, lat, lon, source, approximate = false]) => {
+].map(([id, name, lat, lon, source, approximate = false, maxOffsetMetres = 250]) => {
   const { km, offMetres, ambiguous } = projectPosition(route, lat, lon);
-  if (ambiguous || offMetres >= 250) throw new Error(`Review the GPX association for food stop ${id}.`);
+  if (ambiguous || offMetres >= maxOffsetMetres) throw new Error(`Review the GPX association for food stop ${id}.`);
   return { id, name, lat, lon, source, approximate, km, ele: atDistance(route, km).ele, offsetMetres: Math.round(offMetres) };
 }).sort((a, b) => a.km - b.km);
 await mkdir('data', { recursive: true });

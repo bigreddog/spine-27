@@ -31,7 +31,7 @@ feature density. Normal race progress must not require data entry at each stop.
    confirmations or mandatory app check-ins.** These were explicitly removed.
 3. Keep the GPX course authoritative. Never alter it to fit advertised mileage,
    an older PDF grid reference or a preferred map appearance.
-4. Show the ten official race locations below and the seven requested food stops.
+4. Show the ten official race locations below and the 16 selected food stops.
    Omit route-planning flags.
 5. Make uncertainty, stale GPS, missing weather and offline limitations explicit.
    Never invent a forecast, confirm an unobserved visit or silently change maps.
@@ -269,7 +269,7 @@ need not be added to the offline core.
 ## 7. Data, persistence and security contracts
 
 Generated race data contains original track coordinates in `points`, ten
-`checkpoints` for planning, ten selected `waypoints` for display and seven `foodStops`. Food stops
+`checkpoints` for planning, ten selected `waypoints` for display and 16 `foodStops`. Food stops
 carry their location source, projected GPX distance and GPX elevation. They appear
 in the Next food stop line on Now, as distinct map pins and in both elevation
 profiles when the associated course distance is visible. Checkpoint logic and

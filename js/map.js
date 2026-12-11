@@ -1,7 +1,7 @@
 import { atDistance } from './core.js';
 import { BNG, tileConfiguration, zoomForResolution, osAccessMessage } from './map-layers.js';
 import { visibleRouteSections, distanceInterval, visibleDistanceMarkers } from './map-overlays.js';
-import { distance, renderElevationChart } from './views.js';
+import { distance, foodDetour, renderElevationChart } from './views.js';
 import { MapPanelControls } from './map-controls.js';
 export { tileConfiguration } from './map-layers.js';
 
@@ -179,7 +179,7 @@ export class RaceMap {
         const title = document.createElement('strong');
         title.textContent = stop.name;
         const detail = document.createElement('p');
-        detail.textContent = `Food stop · ${stop.approximate ? '≈' : ''}${distance(stop.km, this.units)} from Edale along the course. ${stop.source}.`;
+        detail.textContent = `Food stop · ${stop.approximate ? '≈' : ''}${distance(stop.km, this.units)} from Edale along the course${foodDetour(stop, this.units)}. ${stop.source}.`;
         content.append(title, detail);
         return content;
       });

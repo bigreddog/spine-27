@@ -77,16 +77,21 @@ test('food stops are ordered GPX projections and independent of race controls', 
   const data = JSON.parse(await readFile(new URL('../data/race.json', import.meta.url), 'utf8'));
   const route = makeRoute(data.points);
   assert.deepEqual(data.foodStops.map(stop => stop.id), [
-    'snoopys', 'nickys', 'gargrave-coop', 'malham-village', 'post-box-pantry', 'annies', 'horneystead',
+    'snoopys', 'nickys', 'white-house', 'hare-and-hounds', 'gargrave-coop', 'malham-village',
+    'crown-horton', 'hawes-chippie', 'keartons', 'tan-hill', 'middleton-coop', 'post-box-pantry',
+    'annies', 'greenhead-hotel', 'twice-brewed', 'horneystead',
   ]);
   let previousKm = 0;
   for (const stop of data.foodStops) {
     assert.ok(stop.km > previousKm && stop.km < route.totalKm);
     assert.equal(stop.ele, atDistance(route, stop.km).ele);
-    assert.ok(stop.offsetMetres < 250);
+    assert.ok(stop.offsetMetres < 800);
     assert.ok(stop.source);
     assert.ok(!data.checkpoints.some(cp => cp.id === stop.id));
     previousKm = stop.km;
   }
+  assert.deepEqual(data.foodStops.filter(stop => stop.offsetMetres >= 250).map(stop => stop.id), [
+    'middleton-coop', 'greenhead-hotel', 'twice-brewed',
+  ]);
   assert.ok(data.foodStops.find(stop => stop.id === 'malham-village').km < data.checkpoints.find(cp => cp.id === 'malham').km);
 });

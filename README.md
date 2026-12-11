@@ -88,11 +88,13 @@ support the required module fetching/service worker/geolocation features.
   OS Leisure uses grid north; Web Mercator layers use true north. Switching
   projections preserves geographical centre and approximate ground scale, not
   incompatible numerical zoom levels. The route has a dark outline for contrast.
-  The map shows the PDF’s ten race locations alongside seven food stops. Food
+  The map shows the PDF’s ten race locations alongside 16 food stops. Food
   stops also appear on the Now and Navigate elevation profiles where their
   projected route distances fall within the displayed track. Food locations
-  are based on [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) or nearby route landmarks. Approximate locations
-  are labelled. Opening hours and availability may vary.
+  are based on [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+  or nearby route landmarks. Approximate locations are labelled. Detours show
+  the straight-line distance from the course.
+  Opening hours and availability may vary.
   The 142 Outdooractive route-planning points are not displayed. The original GPX
   and every route coordinate remain unchanged.
   CP1 is at GPX track point 845 (53.743419, -2.009339), the out-and-back

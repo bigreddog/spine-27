@@ -17,7 +17,7 @@ test('distance labels adapt to zoom and elevation follows the actual visible cou
   await expect(chart.locator('.elevation-checkpoint-marker')).toHaveCount(8);
   await expect(checkpointList).toContainText('CP 1 · Hebden Hey');
   await expect(checkpointList).toContainText('CP 1.5 · Malham Tarn');
-  await expect(chart.locator('.elevation-food-marker')).toHaveCount(7);
+  await expect(chart.locator('.elevation-food-marker')).toHaveCount(16);
   await expect.poll(() => page.locator('.course-distance-marker').count()).toBeGreaterThan(0);
   const captionsOverlapStations = await page.evaluate(() => {
     const labels = [...document.querySelectorAll('.course-distance-label')].map(e => e.getBoundingClientRect());

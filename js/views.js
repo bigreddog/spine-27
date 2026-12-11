@@ -25,6 +25,9 @@ export function duration(hours) {
   return `${hours < 0 ? '−' : ''}${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
 }
 export const distance = (km, units = 'km') => `${(units === 'mi' ? km / 1.609344 : km).toFixed(1)} ${units}`;
+export const foodDetour = (stop, units) => stop.offsetMetres >= 250
+  ? ` · ≈${distance(stop.offsetMetres / 1000, units)} off course (straight line)`
+  : '';
 
 function metric(parent, label, value) {
   const span = element('span', `${label} `);
@@ -44,7 +47,7 @@ export function renderDashboard(route, checkpoints, race, now, simulation, foodS
   text('position-source', race.positionSource);
   const nextFood = foodStops.find(stop => stop.km >= race.km - .25);
   $('next-food').hidden = !nextFood;
-  text('next-food', nextFood ? `Next food stop · ${nextFood.name} · ${nextFood.approximate ? '≈' : ''}${distance(Math.max(0, nextFood.km - race.km), units)} along the course` : '');
+  text('next-food', nextFood ? `Next food stop · ${nextFood.name} · ${nextFood.approximate ? '≈' : ''}${distance(Math.max(0, nextFood.km - race.km), units)} along the course${foodDetour(nextFood, units)}` : '');
   if (!cp) {
     const complete = race.km >= route.totalKm;
     text('next-name', complete ? 'Route complete.' : 'No upcoming checkpoint');
@@ -180,7 +183,7 @@ export function renderElevationChart(container, sections, km, units, height, foo
     const list = element('ul', undefined, 'elevation-point-list elevation-food-list micro');
     list.setAttribute('aria-label', 'Food stops on the elevation profile');
     for (const stop of visibleFood) {
-      list.append(element('li', `${stop.name} · ${stop.approximate ? '≈' : ''}${distance(stop.km, units)}`));
+      list.append(element('li', `${stop.name} · ${stop.approximate ? '≈' : ''}${distance(stop.km, units)}${foodDetour(stop, units)}`));
     }
     container.append(list);
   }
